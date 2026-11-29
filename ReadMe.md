@@ -159,6 +159,8 @@ npm start
 
 Open the `requests.rest` file in VS Code and click **Send Request** above any of the defined blocks to test success paths, missing fields, non-existent 404 items, and malformed IDs against our running API (`http://localhost:3001/api/blogs`).
 
+---
+
 ## Blog List Backend Exercise-6
 
 That was easy! For a PUT /api/blogs/:id request, the main challenge is to correctly identify the required blog by its id. In that respect, the Blog.findByPk middleware function can do all the heavey lifting for us.
@@ -175,6 +177,7 @@ The `blogFinder` already handles:
 
 See the new `PUT` route in `controllers/blogs.js` and the new `PUT` test script in `requests.rest`.
 
+---
 
 ## Blog List Backend Exercise-7
 
@@ -278,6 +281,7 @@ In Exercise-9, we enhanced data validation and API error reporting by implementi
 - **`models/user.js`**: Added the `validate` property with the `isEmail` rule and custom error message to the `username` attribute.
 - **`utils/middleware.js`**: Added conditional logic to handle `SequelizeValidationError`, mapping errors into a clean array format with an HTTP `400 Bad Request` status code.
 
+---
 
 ## Blog List Backend Exercise-10
 
@@ -337,6 +341,7 @@ The project structure has been expanded with:
 
 Test using the new requestsAuth.rest file which now accommodates authentication through the JWT bearer token.
 
+---
 
 ## Blog List Backend Exercise-11
 
@@ -357,6 +362,7 @@ The repository has been extended to implement ownership-based authorisation for 
 - **`controllers/blogs.js`**: Added the ownership guard clause checking `req.blog.userId === req.decodedToken.id` to the `DELETE` route handler.
 - **`requestsAuth.rest`**: Added a second user creation, login token capture (`@otherAuthToken`), and failure testing for the `403 Forbidden` restriction.
 
+---
 
 ## Blog List Backend Exercise-12
 
@@ -378,6 +384,7 @@ The repository has been extended to implement relational data fetching (eager lo
 - **`controllers/users.js`**: Imported the `Blog` model and added the `include` option to user retrieval routes, ensuring password hashes are excluded from public API responses.
 - **`models/index.js`**: The `include` clauses in users and blogs controllers work, because `models/index.js` already contains two key relationship definitions: `User.hasMany(Blog)` and `Blog.belongsTo(User)`.
 
+---
 
 ## Blog List Backend Exercise-13
 
@@ -397,6 +404,8 @@ The repository has been extended to implement optional keyword filtering for the
 
 ### Files Updated
 - **`controllers/blogs.js`**: Added the `Op` import, initialised the dynamic `where` object, and configured `Op.iLike` substring matching for the `GET /api/blogs` route handler.
+
+---
 
 ## Blog List Backend Exercise-14
 
@@ -418,6 +427,7 @@ The repository has been extended to enhance the keyword search capability on the
 
 * **`controllers/blogs.js`**: Updated the `req.query.search` conditional block in the `GET /api/blogs` route handler to evaluate an `Op.or` array across both `title` and `author`.
 
+---
 
 ## Blog List Backend Exercise-15
 
@@ -437,6 +447,7 @@ The repository has been extended to implement result ordering on the `GET /api/b
 
 * **`controllers/blogs.js`**: Added the `order: [['likes', 'DESC']]` configuration option to `Blog.findAll()` within the `GET /api/blogs` route handler.
 
+---
 
 ## Blog List Backend Exercise-16
 
@@ -473,6 +484,7 @@ The repository has been extended to implement an author statistics endpoint (`GE
 * **`controllers/authors.js`**: Created new modular controller containing the `GET /` handler with `sequelize.fn`, `group`, and `order` database aggregations.
 * **`index.js`**: Imported `authorsRouter` and mounted it on `/api/authors`.
 
+---
 
 ## Blog List Backend Exercise-17
 
@@ -536,6 +548,7 @@ Two terminal instances are required to execute the test procedure:
 - **`tests/api_ch3.test.js`**: Added the automated Node native test runner suite verifying Blogs, Users, and Authors endpoints.
 - **`.github/workflows/test.yml`**: Configured the GitHub Actions workflow for automated CI testing against a PostgreSQL 17 service container.
 
+---
 
 ## Blog List Backend Exercise-18
 
@@ -585,6 +598,7 @@ graph TD
 - **`migrations/<timestamp>_initialise_users_and_blogs.js`**: Created the initial migration script (`up` and `down` methods) to create and drop the `users` and `blogs` tables along with their `created_at` and `updated_at` columns.
 - **`models/index.js` & `index.js`**: Removed `syncModels` and all `sync()` calls in favour of migration-driven schema initialisation.
 
+---
 
 ## Blog List Backend Exercise-19
 
@@ -635,6 +649,7 @@ The repository has been extended to add a new `year` attribute to the `blogs` ta
 
 * **`controllers/blogs.js`**: Verified and confirmed seamless request body forwarding for the new `year` attribute.
 
+---
 
 ## Blog List Backend Exercise-20
 
@@ -673,6 +688,7 @@ The repository has been extended to lay the database and model foundation for a 
 - **`models/reading_list.js`**: Created the `ReadingList` Sequelize model representing entries in `reading_lists`.
 - **`models/index.js`**: Imported and exported `ReadingList`, and configured `belongsToMany` associations with `readingListBlogs` and `readingListUsers` aliases.
 
+---
 
 ## Blog List Backend Exercise-21
 
@@ -708,6 +724,7 @@ The repository has been extended to complete the user reading list feature by ex
 - **`requests.rest`**: Added Exercise-21 API requests for creating reading-list entries, testing `400`/`404` error handling, and inspecting `GET /api/users/:id`.
 - **`seed_Old` & `utils/seedingBlogData_Old`**: Kept as reference notes for legacy pre-Chapter-4 seeding scripts now superseded by migration-aware seeding.
 
+---
 
 ## Blog List Backend Exercise-22
 
@@ -746,6 +763,7 @@ The repository has been extended to expose join-table reading-list details (`rea
 
   * Tested `GET {{baseUrl}}/users/:id` against PostgreSQL after restarting the server to verify that each entry in `readings` returns a `readingList` object containing `read` (defaulting to `false`) and the join-table `id` (userId and timestamps excluded). This alongside trimmed blog fields and user details (`passwordHash` excluded).
 
+---
 
 ## Blog List Backend Exercise-23
 
@@ -780,6 +798,7 @@ The repository has been extended to allow authenticated users to mark blogs in t
 - **REST Client Verification (`requestsAuth.rest`)**:
   - Verified `PUT {{baseUrl}}/readinglists/:id` with `{ "read": true }` using the owner's Bearer token (`200 OK`), confirmed the updated `"read": true` status via `GET {{baseUrl}}/users/:id`, and verified `401`, `404`, `400`, and `403` responses across the guard tests.
 
+---
 
 ## Blog List Backend Exercise-24
 
@@ -814,7 +833,7 @@ The repository has been extended to allow filtering of a user's `readings` list 
 - **REST Client Verification (`requestsAuth.rest`)**:
   - Verified `GET {{baseUrl}}/users/:id` returns the full reading list, `GET {{baseUrl}}/users/:id?read=true` and `GET {{baseUrl}}/users/:id?read=false` return matching subsets under `readings`, and `GET {{baseUrl}}/users/:id?read=maybe` returns `400 Bad Request`.
 
-
+---
 
 ## Blog List Backend Exercise-25
 
@@ -887,6 +906,7 @@ toJSON() {
   * **Advantage:** Avoids needing `.unscoped()` on login queries and removes `passwordHash` even on objects returned directly from `User.create(...)` without an extra `findByPk` call.
   * **Dissadvantage:** `password_hash` is still fetched from the database on normal queries unless also excluded in query attributes or `defaultScope`, and any internal code inspecting `user.passwordHash` directly in memory would still see it if loaded.
 
+---
 
 ## Blog List Backend Exercise-26
 
@@ -921,3 +941,6 @@ The repository has been validated end-to-end against the automated `fs-psql` tes
 - **Automated Test Suite (`npm run start:test` & `npm test`)**:
   - Started the test server against `test_db` on port `3001` with all migrations up to date, then ran `npm test` (`cross-env TESTING=true node --test --test-concurrency=1`).
   - Verified all **34 tests** across all **6 suites** (`Blogs API`, `Users API`, `Authors API`, `Reading Lists API`, `Session Management API`, and `Integration: Reading Lists and Sessions`) passed with `0` failures and `0` cancelled tests.
+
+
+---
