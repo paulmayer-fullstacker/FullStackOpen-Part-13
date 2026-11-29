@@ -8,8 +8,8 @@ const app = express()
 const { PORT } = require('./utils/config')
 // Import our custom Db connection utility.
 const { connectToDb } = require('./utils/db')
-// Import Blog and User from our models directory. syncModels removed.
-const { Blog, User } = require('./models')  // Blog and User for test routes.
+// Import Blog, User, ReadingList and Session from our models directory.
+const { Blog, User, ReadingList, Session } = require('./models')  // Blog and User for test routes.
 
 // Import our modularised blog, user, login, author, readingLists and logout routers.
 const blogsRouter = require('./controllers/blogs')
@@ -31,9 +31,12 @@ app.get('/', (req, res) => {
 })
 
 // API Route: POST (as an Action Trigger), a cmd to the Db, not data. 
-// Db reset endpoint: Empties both database tables so automated tests start clean
+// Db reset endpoint: Empties all application tabless so automated tests start cleanly.
 app.post('/api/reset', async (req, res) => {
-  // Truncate tables with cascade: true to cleanly handle foreign key constraints (blogs referencing users).
+  // Clear child/join/session tables first, then parent tables. Truncate tables with cascade: true,
+  //  to cleanly handle foreign key constraint across  sessions, reading_lists, blogs, and users.
+  await Session.destroy({ truncate: { cascade: true } })
+  await ReadingList.destroy({ truncate: { cascade: true } })
   await Blog.destroy({ truncate: { cascade: true } })
   await User.destroy({ truncate: { cascade: true } })
   // Return HTTP 204 (No Content) on successful reset

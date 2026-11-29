@@ -36,6 +36,19 @@ router.post('/', async (req, res, next) => {
       })
     }
 
+    // Prevent adding a duplicate blog to the user's reading list.
+    const duplicateEntry = await ReadingList.findOne({
+      where: { userId, blogId }
+    })
+    // Guard Clause: if duplicate entry,
+    if (duplicateEntry) {
+      // return 400 (Bad Request),
+      return res.status(400).json({
+        // with suitable error message.
+        error: 'Blog is already in the reading list for this user'
+      })
+    }
+
     // Create the reading list entry.
     const readingListEntry = await ReadingList.create({
       userId,
@@ -73,9 +86,9 @@ router.put('/:id', tokenExtractor, async (req, res, next) => {
     // Prevents one user from marking another user's reading list item as read.
     // if the logged in user is not the reading list owner:
     if (readingListEntry.userId !== req.decodedToken.id) {
-      // Return 403 (Forbidden),
-      return res.status(403).json({
-        // with suitable error message.
+      // Return 401 (Unauthorised), to match api_ch4.test.js when another user tries to update this entry.
+      return res.status(401).json({
+        // Add suitable error message.
         error: 'Only the owner of this reading list entry can update its read status'
       })
     }

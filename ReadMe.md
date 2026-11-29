@@ -867,7 +867,8 @@ The repository has been extended to enforce server-side session tracking, explic
 
 ### Alternative Approach: Hiding `passwordHash` via `toJSON()` Instead of `defaultScope` & `unscoped()`
 
-Instead of excluding `passwordHash` at the SQL query level with `defaultScope` in `models/user.js` and opting in with `User.unscoped()` in `controllers/login.js`, a `toJSON()` instance method can be defined on the `User` model to strip `passwordHash` during JSON serialization (a pattern seen in Classsed tutorials: https://www.youtube.com/watch?v=3qlnR9hK-lQ#:~:text=TypeORM%20Tutorial%20(Seamless%20Typescript%20ORM)%20Classsed%E2%80%A228K%20views.,hasMany%2C%20belongsToMany)%20WittCode%E2%80%A261K%20views.%20Redis%20Crash%20Course.
+Instead of excluding `passwordHash` at the SQL query level with `defaultScope` in `models/user.js` and opting in with `User.unscoped()` in `controllers/login.js`, a `toJSON()` instance method can be defined on the `User` model to strip `passwordHash` during JSON serialization (a pattern seen in Classsed tutorials: https://www.youtube.com/watch?v=3qlnR9hK-lQ#:~:text=TypeORM%20Tutorial%20(Seamless%20Typescript%20ORM)%20Classsed%E2%80%A228K%20views.,hasMany%2C%20belongsToMany).
+
 
 #### Example `toJSON()` Implementation on `User`
 
@@ -886,3 +887,37 @@ toJSON() {
   * **Advantage:** Avoids needing `.unscoped()` on login queries and removes `passwordHash` even on objects returned directly from `User.create(...)` without an extra `findByPk` call.
   * **Dissadvantage:** `password_hash` is still fetched from the database on normal queries unless also excluded in query attributes or `defaultScope`, and any internal code inspecting `user.passwordHash` directly in memory would still see it if loaded.
 
+
+## Blog List Backend Exercise-26
+
+The repository has been validated end-to-end against the automated `fs-psql` test suite (`tests/api_ch3.test.js` and `tests/api_ch4.test.js`) running against a dedicated `test_db` database on port `3001`. Along the way, test database reset and migration state were aligned, duplicate reading-list entries and ownership status responses were fixed in `controllers/readingLists.js`, and all 34 tests across all 6 suites were verified passing.
+
+### Key Implementations & Enhancements
+
+- **Test Database & Reset Endpoint Alignment (`index.js` & `test_db`)**:
+  - Configured the test server (`npm run start:test`, `TESTING=true` on port `3001`) and test runner (`npm test`) to target `test_db` via `TEST_DATABASE_URL` and execute `umzug` migrations cleanly on startup.
+  - Updated `POST /api/reset` in `index.js` to clear `sessions`, `reading_lists`, `blogs`, and `users` prior to seeding test fixtures.
+  - Rebuilt `test_db` from scratch (`DROP TABLE ... CASCADE` including `migrations`) and re-ran all migrations so `blogs` included `created_at` and `updated_at` timestamp columns matching the `Blog` model and migration definitions.
+
+- **Reading Lists Controller Fixes (`controllers/readingLists.js`)**:
+  - Added a duplicate-entry check in `POST /api/readinglists` using `ReadingList.findOne({ where: { userId, blogId } })`, returning `400 Bad Request` (`{ error: 'Blog is already in the reading list for this user' }`) when a user already has that blog in their reading list instead of allowing duplicate entries or triggering an unhandled error in the test assertion.
+  - Updated the ownership check in `PUT /api/readinglists/:id` when `readingListEntry.userId !== req.decodedToken.id` to return `401 Unauthorized` to match the expectation in `tests/api_ch4.test.js`.
+
+### Reading List & Test Suite Validation Summary
+
+| Area / Check | Issue Encountered | Resolution & Outcome |
+| :--- | :--- | :--- |
+| **`test_db` Schema (`blogs` timestamps)** | `column blog.created_at does not exist` during test runs due to an outdated `blogs` table in `test_db`. | Dropped tables and `migrations` in `test_db` and re-ran `npm run start:test` so all migrations applied cleanly. |
+| **Duplicate Reading List Entry (`POST /api/readinglists`)** | Adding the same `blogId` and `userId` twice did not return `400`, causing `error.response.status` to throw `TypeError` in `api_ch4.test.js`. | Added `ReadingList.findOne({ where: { userId, blogId } })` guard returning `400 Bad Request`. |
+| **Reading List Ownership Check (`PUT /api/readinglists/:id`)** | Updating another user's reading list entry returned `403 Forbidden` instead of `401 Unauthorized` expected by `api_ch4.test.js`. | Updated the non-owner guard response status in `controllers/readingLists.js` to `401`. |
+
+### Files Created & Updated
+
+- **`index.js`**: Updated `POST /api/reset` to clear `sessions`, `reading_lists`, `blogs`, and `users` for isolated test runs.
+- **`controllers/readingLists.js`**: Added duplicate `(userId, blogId)` validation (`400 Bad Request`) in `POST /api/readinglists` and updated non-owner `PUT /api/readinglists/:id` status response to `401 Unauthorized`.
+
+### Testing & Verification
+
+- **Automated Test Suite (`npm run start:test` & `npm test`)**:
+  - Started the test server against `test_db` on port `3001` with all migrations up to date, then ran `npm test` (`cross-env TESTING=true node --test --test-concurrency=1`).
+  - Verified all **34 tests** across all **6 suites** (`Blogs API`, `Users API`, `Authors API`, `Reading Lists API`, `Session Management API`, and `Integration: Reading Lists and Sessions`) passed with `0` failures and `0` cancelled tests.
